@@ -1,30 +1,1118 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Meu Site - Everson</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            text-align: center;
-            padding: 50px;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-        }
-        h1 { font-size: 3em; }
-        p { font-size: 1.3em; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Controle Mensal</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ===== CSS VARIABLES ===== */
+  :root {
+    --primary: #2563EB;
+    --primary-light: #EFF6FF;
+    --primary-dark: #1D4ED8;
+    --normal: #16A34A;
+    --normal-light: #F0FDF4;
+    --extra: #DC2626;
+    --extra-light: #FEF2F2;
+    --bg: #F1F5F9;
+    --card: #FFFFFF;
+    --text: #0F172A;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --shadow: 0 2px 16px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+    --radius: 16px;
+    --radius-sm: 10px;
+    /* Safe area insets for iPhone notch/home bar */
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-top: env(safe-area-inset-top, 0px);
+  }
+
+  /* ===== RESET ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* Prevent Safari elastic scroll bounce showing white */
+  html { background: var(--primary); }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    /* account for fixed FAB + iPhone home bar */
+    padding-bottom: calc(90px + var(--safe-bottom));
+    /* Prevent iOS text size auto-adjust */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* ===== HEADER ===== */
+  .app-header {
+    background: var(--primary);
+    color: white;
+    /* Extra top padding for notch */
+    padding: calc(20px + var(--safe-top)) 20px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .app-header::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 180px; height: 180px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%;
+  }
+  .app-header::after {
+    content: '';
+    position: absolute;
+    bottom: -20px; left: 30%;
+    width: 120px; height: 120px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 50%;
+  }
+  .header-top {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    -webkit-align-items: center;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .app-title {
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: -0.3px;
+  }
+  .month-badge {
+    background: rgba(255,255,255,0.18);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .header-subtitle {
+    font-size: 13px;
+    opacity: 0.75;
+    font-weight: 300;
+  }
+
+  /* ===== CARDS CONTAINER ===== */
+  .cards-wrap {
+    padding: 0 16px;
+    margin-top: -40px;
+    position: relative;
+    z-index: 10;
+  }
+
+  /* ===== TOTAL GERAL CARD ===== */
+  .card-total-geral {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    padding: 20px 24px;
+    margin-bottom: 12px;
+  }
+  .card-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .card-value-geral {
+    font-family: 'Sora', sans-serif;
+    font-weight: 800;
+    font-size: 38px;
+    color: var(--primary);
+    line-height: 1.1;
+    letter-spacing: -1px;
+  }
+
+  /* ===== TOTAL NORMAL + EXTRA ROW ===== */
+  .cards-row {
+    display: -webkit-flex;
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .card-mini {
+    -webkit-flex: 1;
+    flex: 1;
+    background: var(--card);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow);
+    padding: 14px 16px;
+    min-width: 0;
+  }
+  .card-mini.normal { border-top: 3px solid var(--normal); }
+  .card-mini.extra  { border-top: 3px solid var(--extra); }
+
+  .card-value-mini {
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+  }
+  .card-mini.normal .card-value-mini { color: var(--normal); }
+  .card-mini.extra  .card-value-mini { color: var(--extra); }
+
+  .excedente-tag {
+    display: none;
+    margin-top: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--extra);
+    background: var(--extra-light);
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  .excedente-tag.visible { display: inline-block; }
+
+  /* ===== PROGRESS BAR ===== */
+  .progress-card {
+    background: var(--card);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow);
+    padding: 14px 16px;
+    margin-bottom: 20px;
+  }
+  .progress-header {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    -webkit-align-items: center;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .progress-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .progress-pct { font-size: 12px; font-weight: 700; }
+  .progress-track {
+    width: 100%;
+    height: 8px;
+    background: #E2E8F0;
+    border-radius: 99px;
+    overflow: hidden;
+    /* Safari needs this for overflow:hidden + border-radius */
+    -webkit-mask-image: -webkit-radial-gradient(white, black);
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--normal);
+    border-radius: 99px;
+    -webkit-transition: width 0.5s ease, background 0.3s ease;
+    transition: width 0.5s ease, background 0.3s ease;
+    max-width: 100%;
+  }
+  .progress-fill.danger { background: var(--extra); }
+  .progress-warning {
+    display: none;
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--extra);
+    font-weight: 500;
+  }
+  .progress-warning.visible { display: block; }
+
+  /* ===== SECTIONS ===== */
+  .section { margin: 0 16px 24px; }
+  .section-header {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .section-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+  }
+  .section.normal .section-dot { background: var(--normal); }
+  .section.extra  .section-dot { background: var(--extra); }
+  .section-title {
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: -0.3px;
+  }
+  .section.normal .section-title { color: var(--normal); }
+  .section.extra  .section-title { color: var(--extra); }
+  .section-count {
+    margin-left: auto;
+    background: var(--border);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 99px;
+  }
+
+  /* ===== EXPENSE LIST ===== */
+  .expense-list {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .expense-item {
+    background: var(--card);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow);
+    padding: 12px 14px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    gap: 10px;
+    -webkit-animation: slideIn 0.25s ease;
+    animation: slideIn 0.25s ease;
+  }
+  @-webkit-keyframes slideIn {
+    from { opacity: 0; -webkit-transform: translateY(-8px); transform: translateY(-8px); }
+    to   { opacity: 1; -webkit-transform: translateY(0); transform: translateY(0); }
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .expense-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: center;
+    justify-content: center;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+    font-size: 18px;
+    /* Fix emoji rendering on iOS */
+    line-height: 1;
+  }
+  .section.normal .expense-icon { background: var(--normal-light); }
+  .section.extra  .expense-icon { background: var(--extra-light); }
+  .expense-info { -webkit-flex: 1; flex: 1; min-width: 0; }
+  .expense-desc {
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text);
+  }
+  .expense-date {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+  .expense-value {
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+  }
+  .section.normal .expense-value { color: var(--normal); }
+  .section.extra  .expense-value { color: var(--extra); }
+  .expense-actions {
+    display: -webkit-flex;
+    display: flex;
+    gap: 4px;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+  }
+  .btn-icon {
+    width: 34px; height: 34px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: center;
+    justify-content: center;
+    font-size: 15px;
+    -webkit-transition: background 0.15s;
+    transition: background 0.15s;
+    /* Remove iOS button tap highlight */
+    -webkit-tap-highlight-color: transparent;
+    /* Prevent iOS from styling buttons */
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .btn-edit  { background: #EFF6FF; color: var(--primary); }
+  .btn-del   { background: var(--extra-light); color: var(--extra); }
+
+  .empty-state {
+    text-align: center;
+    padding: 24px 16px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .empty-state svg { margin-bottom: 8px; opacity: 0.4; display: block; margin-left: auto; margin-right: auto; }
+
+  /* ===== FAB + CYCLE BUTTONS ===== */
+  .fab {
+    position: fixed;
+    bottom: calc(24px + var(--safe-bottom));
+    right: 20px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 99px;
+    padding: 14px 22px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: 'Nunito', sans-serif;
+    cursor: pointer;
+    box-shadow: 0 6px 24px rgba(37,99,235,0.4);
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    gap: 8px;
+    -webkit-transition: -webkit-transform 0.15s, box-shadow 0.15s;
+    transition: transform 0.15s, box-shadow 0.15s;
+    z-index: 100;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .fab:active { -webkit-transform: scale(0.96); transform: scale(0.96); }
+
+  .btn-cycle {
+    position: fixed;
+    bottom: calc(24px + var(--safe-bottom));
+    left: 20px;
+    background: var(--card);
+    color: var(--muted);
+    border: 1.5px solid var(--border);
+    border-radius: 99px;
+    padding: 12px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'Nunito', sans-serif;
+    cursor: pointer;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    gap: 6px;
+    -webkit-transition: all 0.15s;
+    transition: all 0.15s;
+    z-index: 100;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  /* ===== MODAL OVERLAY ===== */
+  .overlay {
+    display: none;
+    position: fixed;
+    /* Use 0 instead of inset for Safari compatibility */
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(15,23,42,0.6);
+    /* backdrop-filter with webkit prefix for Safari */
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    -webkit-align-items: flex-end;
+    align-items: flex-end;
+    -webkit-justify-content: center;
+    justify-content: center;
+    /* Prevent scroll behind modal on iOS */
+    overflow: hidden;
+  }
+  .overlay.open {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-animation: fadeIn 0.2s ease;
+    animation: fadeIn 0.2s ease;
+  }
+  @-webkit-keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .modal {
+    background: var(--card);
+    border-radius: 24px 24px 0 0;
+    /* Extra bottom padding for home bar */
+    padding: 24px 20px calc(28px + var(--safe-bottom));
+    width: 100%;
+    max-width: 520px;
+    -webkit-animation: slideUp 0.28s cubic-bezier(0.34,1.56,0.64,1);
+    animation: slideUp 0.28s cubic-bezier(0.34,1.56,0.64,1);
+    /* Prevent overscroll inside modal on iOS */
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    max-height: 92vh;
+  }
+  @-webkit-keyframes slideUp {
+    from { -webkit-transform: translateY(100%); transform: translateY(100%); }
+    to   { -webkit-transform: translateY(0); transform: translateY(0); }
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to   { transform: translateY(0); }
+  }
+  .modal-handle {
+    width: 40px; height: 4px;
+    background: var(--border);
+    border-radius: 99px;
+    margin: 0 auto 20px;
+  }
+  .modal-title {
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+
+  /* ===== FORM ELEMENTS ===== */
+  .form-group { margin-bottom: 16px; }
+  .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .form-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px; /* 16px prevents iOS zoom on focus */
+    color: var(--text);
+    background: var(--bg);
+    -webkit-transition: border-color 0.15s, box-shadow 0.15s;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+    /* Remove iOS default input styling */
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .form-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+  }
+
+  .type-row {
+    display: -webkit-flex;
+    display: flex;
+    gap: 8px;
+  }
+  .type-btn {
+    -webkit-flex: 1;
+    flex: 1;
+    padding: 12px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    background: white;
+    color: var(--muted);
+    -webkit-transition: all 0.15s;
+    transition: all 0.15s;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: center;
+    justify-content: center;
+    gap: 6px;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .type-btn.selected-normal {
+    border-color: var(--normal);
+    background: var(--normal-light);
+    color: var(--normal);
+  }
+  .type-btn.selected-extra {
+    border-color: var(--extra);
+    background: var(--extra-light);
+    color: var(--extra);
+  }
+
+  .modal-actions {
+    display: -webkit-flex;
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .btn-cancel {
+    -webkit-flex: 1;
+    flex: 1;
+    padding: 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: white;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .btn-save {
+    -webkit-flex: 1;
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--primary);
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: white;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  /* confirm/center modal */
+  .overlay.center {
+    -webkit-align-items: center;
+    align-items: center;
+  }
+  .modal-confirm {
+    border-radius: 24px;
+    max-width: 340px;
+    margin: 0 16px;
+    padding-bottom: 24px;
+  }
+  .modal-confirm .modal-title { font-size: 18px; }
+  .confirm-text { font-size: 14px; color: var(--muted); margin-bottom: 16px; line-height: 1.5; }
+  .err-msg { font-size: 12px; color: var(--extra); font-weight: 600; margin-top: 6px; display: none; }
+  .err-msg.visible { display: block; }
+
+  @media (max-width: 400px) {
+    .card-value-geral { font-size: 30px; }
+    .cards-row { gap: 8px; }
+  }
+
+  @keyframes shake {
+    0%,100%{ -webkit-transform:translateX(0); transform:translateX(0); }
+    20%{ -webkit-transform:translateX(-6px); transform:translateX(-6px); }
+    40%{ -webkit-transform:translateX(6px); transform:translateX(6px); }
+    60%{ -webkit-transform:translateX(-4px); transform:translateX(-4px); }
+    80%{ -webkit-transform:translateX(4px); transform:translateX(4px); }
+  }
+</style>
 </head>
 <body>
-    <h1>Olá, mundo! 👋</h1>
-    <p>Este é o meu primeiro site hospedado no GitHub Pages.</p>
-    <p>Feito por Everson - Rio de Janeiro</p>
-    <hr>
-    <p><strong>Hoje é:</strong> <span id="data"></span></p>
 
-    <script>
-        document.getElementById("data").textContent = new Date().toLocaleDateString('pt-BR');
-    </script>
+<!-- ===== HEADER ===== -->
+<header class="app-header">
+  <div class="header-top">
+    <span class="app-title">💳 Controle Mensal</span>
+    <span class="month-badge" id="monthBadge"></span>
+  </div>
+  <div class="header-subtitle">Gerencie suas despesas com facilidade</div>
+</header>
+
+<!-- ===== CARDS ===== -->
+<div class="cards-wrap">
+
+  <!-- Total Geral -->
+  <div class="card-total-geral">
+    <div class="card-label">Total Geral</div>
+    <div class="card-value-geral" id="totalGeral">R$ 0,00</div>
+  </div>
+
+  <!-- Normal + Extra -->
+  <div class="cards-row">
+    <div class="card-mini normal">
+      <div class="card-label">Normal</div>
+      <div class="card-value-mini" id="totalNormal">R$ 0,00</div>
+    </div>
+    <div class="card-mini extra">
+      <div class="card-label">Extra</div>
+      <div class="card-value-mini" id="totalExtra">R$ 0,00</div>
+      <div class="excedente-tag" id="excedenteTag">Excedente: R$ 0,00</div>
+    </div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="progress-card">
+    <div class="progress-header">
+      <span class="progress-label">☕ Limite extras: R$ 300,00</span>
+      <span class="progress-pct" id="progressPct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div class="progress-warning" id="progressWarning">
+      ⚠️ Você ultrapassou o limite mensal de despesas extras.
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== DESPESAS NORMAIS ===== -->
+<section class="section normal">
+  <div class="section-header">
+    <span class="section-dot"></span>
+    <span class="section-title">Despesas Normais</span>
+    <span class="section-count" id="countNormal">0</span>
+  </div>
+  <div class="expense-list" id="listNormal">
+    <div class="empty-state" id="emptyNormal">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
+      <div>Nenhuma despesa normal registrada</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DESPESAS EXTRAS ===== -->
+<section class="section extra">
+  <div class="section-header">
+    <span class="section-dot"></span>
+    <span class="section-title">Despesas Extras</span>
+    <span class="section-count" id="countExtra">0</span>
+  </div>
+  <div class="expense-list" id="listExtra">
+    <div class="empty-state" id="emptyExtra">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
+      <div>Nenhuma despesa extra registrada</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FIXED BUTTONS ===== -->
+<button class="btn-cycle" onclick="openCycleModal()">🔄 Novo Ciclo</button>
+<button class="fab" onclick="openAddModal()">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  Nova Compra
+</button>
+
+<!-- ===== MODAL NOVA COMPRA / EDITAR ===== -->
+<div class="overlay" id="overlayAdd">
+  <div class="modal" id="modalAdd">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modalTitle">Nova Compra</div>
+
+    <div class="form-group">
+      <label class="form-label">Descrição</label>
+      <input class="form-input" id="inputDesc" type="text" placeholder="Ex: Mercado, Pizza..." autocomplete="off" autocorrect="off" autocapitalize="sentences">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Tipo</label>
+      <div class="type-row">
+        <button class="type-btn selected-normal" id="btnNormal" onclick="selectType('normal')">🟢 Normal</button>
+        <button class="type-btn" id="btnExtra" onclick="selectType('extra')">🔴 Extra</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Valor (R$)</label>
+      <input class="form-input" id="inputValor" type="text" inputmode="decimal" placeholder="0,00" oninput="maskCurrency(this)" autocomplete="off">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('overlayAdd')">Cancelar</button>
+      <button class="btn-save" onclick="saveExpense()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL NOVO CICLO ===== -->
+<div class="overlay center" id="overlayCycle">
+  <div class="modal modal-confirm">
+    <div class="modal-title">🔄 Iniciar Novo Ciclo</div>
+    <p class="confirm-text">Esta ação irá apagar <strong>todas</strong> as despesas registradas. Digite a senha para confirmar.</p>
+
+    <div class="form-group">
+      <label class="form-label">Senha</label>
+      <input class="form-input" id="inputSenha" type="password" placeholder="••••" autocomplete="off">
+      <div class="err-msg" id="errSenha">Senha inválida. Tente novamente.</div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('overlayCycle')">Cancelar</button>
+      <button class="btn-save" style="background:var(--extra)" onclick="confirmCycle()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL CONFIRMAR EXCLUSÃO ===== -->
+<div class="overlay center" id="overlayDelete">
+  <div class="modal modal-confirm">
+    <div class="modal-title">🗑️ Excluir despesa?</div>
+    <p class="confirm-text">Tem certeza que deseja excluir <strong id="deleteDesc"></strong>? Esta ação não pode ser desfeita.</p>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="cancelDelete()">Cancelar</button>
+      <button class="btn-save" style="background:var(--extra)" onclick="confirmDelete()">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   STATE & CONSTANTS
+============================================================ */
+const LIMIT_EXTRA = 300;
+const SENHA = '1234';
+const ICON_NORMAL = '🏠';
+const ICON_EXTRA  = '🍔';
+
+let expenses = [];
+try {
+  expenses = JSON.parse(localStorage.getItem('expenses') || '[]');
+} catch(e) { expenses = []; }
+
+let editId = null;
+let selectedType = 'normal';
+let deleteTargetId = null;
+
+/* ============================================================
+   UTILITIES
+============================================================ */
+const fmt = v => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
+
+function parseValue(str) {
+  if (!str) return 0;
+  return parseFloat(str.replace(/[^\d,\.]/g, '').replace(',', '.')) || 0;
+}
+
+function maskCurrency(el) {
+  var v = el.value.replace(/\D/g, '');
+  if (!v) { el.value = ''; return; }
+  v = (parseInt(v, 10) / 100).toFixed(2);
+  el.value = v.replace('.', ',');
+}
+
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2);
+}
+
+function today() {
+  return new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+}
+
+/* ============================================================
+   RENDER
+============================================================ */
+function render() {
+  var normTotal = 0, extraTotal = 0;
+  for (var i = 0; i < expenses.length; i++) {
+    if (expenses[i].type === 'normal') normTotal += expenses[i].value;
+    else extraTotal += expenses[i].value;
+  }
+  var geral = normTotal + extraTotal;
+
+  document.getElementById('totalGeral').textContent = fmt(geral);
+  document.getElementById('totalNormal').textContent = fmt(normTotal);
+  document.getElementById('totalExtra').textContent = fmt(extraTotal);
+
+  // excedente
+  var excTag = document.getElementById('excedenteTag');
+  var excedente = extraTotal - LIMIT_EXTRA;
+  if (excedente > 0) {
+    excTag.textContent = 'Excedente: ' + fmt(excedente);
+    excTag.classList.add('visible');
+  } else {
+    excTag.classList.remove('visible');
+  }
+
+  // progress
+  var realPct = LIMIT_EXTRA > 0 ? (extraTotal / LIMIT_EXTRA) * 100 : 0;
+  var fill = document.getElementById('progressFill');
+  var pctEl = document.getElementById('progressPct');
+  var warn = document.getElementById('progressWarning');
+  fill.style.width = Math.min(realPct, 100) + '%';
+  pctEl.textContent = realPct.toFixed(0) + '%';
+  if (realPct > 100) {
+    fill.classList.add('danger');
+    warn.classList.add('visible');
+    pctEl.style.color = 'var(--extra)';
+  } else {
+    fill.classList.remove('danger');
+    warn.classList.remove('visible');
+    pctEl.style.color = 'var(--normal)';
+  }
+
+  renderList('normal');
+  renderList('extra');
+
+  var cn = 0, ce = 0;
+  for (var j = 0; j < expenses.length; j++) {
+    if (expenses[j].type === 'normal') cn++;
+    else ce++;
+  }
+  document.getElementById('countNormal').textContent = cn;
+  document.getElementById('countExtra').textContent = ce;
+
+  try { localStorage.setItem('expenses', JSON.stringify(expenses)); } catch(e) {}
+}
+
+function renderList(type) {
+  var listId = type === 'normal' ? 'listNormal' : 'listExtra';
+  var emptyId = type === 'normal' ? 'emptyNormal' : 'emptyExtra';
+  var list = document.getElementById(listId);
+  var empty = document.getElementById(emptyId);
+
+  // Remove old items
+  var old = list.querySelectorAll('.expense-item');
+  for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
+
+  var items = expenses.filter(function(e) { return e.type === type; });
+
+  if (items.length === 0) {
+    empty.style.display = '';
+  } else {
+    empty.style.display = 'none';
+    for (var j = 0; j < items.length; j++) {
+      var exp = items[j];
+      var div = document.createElement('div');
+      div.className = 'expense-item';
+      div.setAttribute('data-id', exp.id);
+      // Use textContent for safety, build DOM manually to avoid innerHTML issues
+      div.innerHTML = '<div class="expense-icon">' + exp.icon + '</div>' +
+        '<div class="expense-info">' +
+          '<div class="expense-desc"></div>' +
+          '<div class="expense-date">' + exp.date + '</div>' +
+        '</div>' +
+        '<div class="expense-value">' + fmt(exp.value) + '</div>' +
+        '<div class="expense-actions">' +
+          '<button class="btn-icon btn-edit" data-id="' + exp.id + '" title="Editar">✏️</button>' +
+          '<button class="btn-icon btn-del" data-id="' + exp.id + '" title="Excluir">🗑️</button>' +
+        '</div>';
+      // Set desc safely
+      div.querySelector('.expense-desc').textContent = exp.desc;
+      // Bind events (avoid inline onclick with quotes in strings)
+      (function(id) {
+        div.querySelector('.btn-edit').addEventListener('click', function(e) {
+          e.stopPropagation();
+          editExpense(id);
+        });
+        div.querySelector('.btn-del').addEventListener('click', function(e) {
+          e.stopPropagation();
+          deleteExpense(id);
+        });
+      })(exp.id);
+      list.appendChild(div);
+    }
+  }
+}
+
+/* ============================================================
+   MODAL HELPERS
+============================================================ */
+function openModal(id) {
+  var el = document.getElementById(id);
+  el.classList.add('open');
+  // Prevent body scroll on iOS when modal is open
+  document.body.style.overflow = 'hidden';
+  document.body.style.position = 'fixed';
+  document.body.style.width = '100%';
+}
+
+function closeModal(id) {
+  var el = document.getElementById(id);
+  el.classList.remove('open');
+  document.body.style.overflow = '';
+  document.body.style.position = '';
+  document.body.style.width = '';
+}
+
+// Tap overlay background to close
+document.getElementById('overlayAdd').addEventListener('click', function(e) {
+  if (e.target === this) closeModal('overlayAdd');
+});
+document.getElementById('overlayCycle').addEventListener('click', function(e) {
+  if (e.target === this) closeModal('overlayCycle');
+});
+document.getElementById('overlayDelete').addEventListener('click', function(e) {
+  if (e.target === this) closeModal('overlayDelete');
+});
+
+// Dismiss keyboard on Enter for senha field
+document.getElementById('inputSenha').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') confirmCycle();
+});
+
+/* ============================================================
+   ADD / EDIT EXPENSE
+============================================================ */
+function openAddModal() {
+  editId = null;
+  selectedType = 'normal';
+  document.getElementById('inputDesc').value = '';
+  document.getElementById('inputValor').value = '';
+  document.getElementById('modalTitle').textContent = 'Nova Compra';
+  updateTypeBtns();
+  openModal('overlayAdd');
+  // Delay focus slightly more on iOS to avoid keyboard animation conflicts
+  setTimeout(function() {
+    document.getElementById('inputDesc').focus();
+  }, 400);
+}
+
+function editExpense(id) {
+  var exp = null;
+  for (var i = 0; i < expenses.length; i++) {
+    if (expenses[i].id === id) { exp = expenses[i]; break; }
+  }
+  if (!exp) return;
+  editId = id;
+  selectedType = exp.type;
+  document.getElementById('inputDesc').value = exp.desc;
+  document.getElementById('inputValor').value = exp.value.toFixed(2).replace('.', ',');
+  document.getElementById('modalTitle').textContent = 'Editar Compra';
+  updateTypeBtns();
+  openModal('overlayAdd');
+}
+
+function deleteExpense(id) {
+  var exp = null;
+  for (var i = 0; i < expenses.length; i++) {
+    if (expenses[i].id === id) { exp = expenses[i]; break; }
+  }
+  if (!exp) return;
+  deleteTargetId = id;
+  document.getElementById('deleteDesc').textContent = '"' + exp.desc + '"';
+  openModal('overlayDelete');
+}
+
+function confirmDelete() {
+  if (!deleteTargetId) return;
+  expenses = expenses.filter(function(e) { return e.id !== deleteTargetId; });
+  deleteTargetId = null;
+  closeModal('overlayDelete');
+  render();
+}
+
+function cancelDelete() {
+  deleteTargetId = null;
+  closeModal('overlayDelete');
+}
+
+function selectType(t) {
+  selectedType = t;
+  updateTypeBtns();
+}
+
+function updateTypeBtns() {
+  var bn = document.getElementById('btnNormal');
+  var be = document.getElementById('btnExtra');
+  bn.className = 'type-btn' + (selectedType === 'normal' ? ' selected-normal' : '');
+  be.className = 'type-btn' + (selectedType === 'extra'  ? ' selected-extra'  : '');
+}
+
+function saveExpense() {
+  var desc = document.getElementById('inputDesc').value.trim();
+  var valor = parseValue(document.getElementById('inputValor').value);
+  if (!desc) { shakeInput('inputDesc'); return; }
+  if (!valor) { shakeInput('inputValor'); return; }
+
+  if (editId) {
+    for (var i = 0; i < expenses.length; i++) {
+      if (expenses[i].id === editId) {
+        expenses[i].desc = desc;
+        expenses[i].value = valor;
+        expenses[i].type = selectedType;
+        expenses[i].icon = selectedType === 'normal' ? ICON_NORMAL : ICON_EXTRA;
+        break;
+      }
+    }
+  } else {
+    expenses.push({
+      id: uid(),
+      type: selectedType,
+      desc: desc,
+      value: valor,
+      date: today(),
+      icon: selectedType === 'normal' ? ICON_NORMAL : ICON_EXTRA
+    });
+  }
+
+  closeModal('overlayAdd');
+  render();
+}
+
+function shakeInput(id) {
+  var el = document.getElementById(id);
+  el.style.borderColor = 'var(--extra)';
+  el.style.webkitAnimation = 'shake 0.3s ease';
+  el.style.animation = 'shake 0.3s ease';
+  setTimeout(function() {
+    el.style.webkitAnimation = '';
+    el.style.animation = '';
+    el.style.borderColor = '';
+  }, 400);
+}
+
+/* ============================================================
+   CYCLE MODAL
+============================================================ */
+function openCycleModal() {
+  document.getElementById('inputSenha').value = '';
+  document.getElementById('errSenha').classList.remove('visible');
+  openModal('overlayCycle');
+  setTimeout(function() {
+    document.getElementById('inputSenha').focus();
+  }, 400);
+}
+
+function confirmCycle() {
+  var s = document.getElementById('inputSenha').value;
+  if (s !== SENHA) {
+    document.getElementById('errSenha').classList.add('visible');
+    return;
+  }
+  expenses = [];
+  try { localStorage.removeItem('expenses'); } catch(e) {}
+  closeModal('overlayCycle');
+  render();
+}
+
+/* ============================================================
+   MONTH BADGE
+============================================================ */
+function setMonth() {
+  var now = new Date();
+  var m = now.toLocaleDateString('pt-BR', { month: 'long' });
+  var y = now.getFullYear();
+  var cap = m.charAt(0).toUpperCase() + m.slice(1);
+  document.getElementById('monthBadge').textContent = cap + ' ' + y;
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+setMonth();
+// Normalize icons for any previously saved expenses
+for (var _i = 0; _i < expenses.length; _i++) {
+  expenses[_i].icon = expenses[_i].type === 'normal' ? ICON_NORMAL : ICON_EXTRA;
+}
+render();
+</script>
 </body>
 </html>
